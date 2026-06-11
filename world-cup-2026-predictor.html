@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Predictor</title>
+<style>
+  :root{
+    --bg:#081711; --panel:#0F2A1D; --panel2:#16382A; --line:#1F4A36;
+    --chalk:#EFF6EF; --dim:#8FB3A0; --gold:#E9BC4F; --green:#34C778; --red:#D96A5B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--chalk); font-family:'Avenir Next','Segoe UI',system-ui,sans-serif; padding-bottom:90px;}
+  header{text-align:center; padding:24px 16px 16px; background:linear-gradient(180deg,#0D2418,#081711); border-bottom:1px solid var(--line);}
+  .kicker{color:var(--gold); font-size:11px; font-weight:700; letter-spacing:.25em;}
+  h1{font-size:26px; margin-top:4px;}
+  .sub{color:var(--dim); font-size:12px; margin-top:4px;}
+  main{max-width:760px; margin:0 auto; padding:18px 16px;}
+  .tabs{display:flex; justify-content:center; gap:8px; margin-top:14px;}
+  .tab{padding:8px 16px; border-radius:999px; font-size:13px; font-weight:700; background:var(--panel); color:var(--chalk); border:1px solid var(--line); cursor:pointer;}
+  .tab.on{background:var(--gold); color:#11271B; border-color:var(--gold);}
+  label.lbl{display:block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); margin-bottom:4px;}
+  input[type=text], textarea{width:100%; padding:10px 12px; border-radius:8px; background:var(--panel); border:1px solid var(--line); color:var(--chalk); font-size:14px; font-family:inherit;}
+  .stepper{display:flex; gap:8px; margin:18px 0;}
+  .step{flex:1; text-align:center; padding:8px 4px; border-radius:10px; background:var(--panel); border:1px solid var(--line); cursor:pointer; font-size:12px; font-weight:700;}
+  .step.cur{background:var(--panel2); border-color:var(--gold);}
+  .step.done{border-color:var(--green);}
+  .step.lock{opacity:.45; pointer-events:none;}
+  .step .n{color:var(--gold); font-weight:800;}
+  .step.done .n{color:var(--green);}
+  .sec-kicker{color:var(--gold); font-size:11px; font-weight:700; letter-spacing:.15em; text-transform:uppercase;}
+  h2{font-size:19px; margin:4px 0 2px;}
+  .note{color:var(--dim); font-size:13px; margin-bottom:14px;}
+  .ggrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px;}
+  .gcard{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px;}
+  .gcard.done{border-color:var(--green);}
+  .ghead{display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;}
+  .ghead b{color:var(--chalk);}
+  .ghead span{color:var(--dim);}
+  .gcard.done .ghead span{color:var(--green);}
+  .trow{display:flex; align-items:center; width:100%; text-align:left; padding:6px 8px; border-radius:7px; background:transparent; border:1px solid transparent; color:var(--chalk); font-size:13px; cursor:pointer; gap:7px; font-family:inherit;}
+  .trow.r1{background:var(--panel2); border-color:var(--gold);}
+  .trow.r2{background:var(--panel2); border-color:#C9D6CD;}
+  .trow.r3{background:var(--panel2); border-color:#A97B50;}
+  .trow .badge{margin-left:auto; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#11271B;}
+  .b1{background:var(--gold);} .b2{background:#C9D6CD;} .b3{background:#A97B50;}
+  .tgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px;}
+  .tchip{display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:8px; background:var(--panel); border:1px solid var(--line); color:var(--chalk); font-size:13px; cursor:pointer; font-family:inherit;}
+  .tchip.on{background:var(--green); color:#06281A; border-color:var(--green); font-weight:700;}
+  .tchip .gl{font-weight:800; color:var(--gold); width:16px;}
+  .tchip.on .gl{color:#06281A;}
+  .count{margin-top:10px; font-size:13px; font-weight:700; color:var(--dim);}
+  .count.ok{color:var(--green);}
+  .rtabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px;}
+  .rtab{white-space:nowrap; padding:7px 13px; border-radius:999px; font-size:12px; font-weight:700; background:var(--panel); color:var(--dim); border:1px solid var(--line); cursor:pointer; font-family:inherit;}
+  .rtab.on{background:var(--gold); color:#11271B; border-color:var(--gold);}
+  .rtab.full{color:var(--green);}
+  .mgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px;}
+  .match{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px;}
+  .match.picked{border-color:var(--green);}
+  .mid{font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--dim); margin-bottom:6px;}
+  .side{display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 10px; border-radius:7px; background:var(--panel2); border:1px solid var(--line); color:var(--chalk); font-size:13px; font-weight:600; cursor:pointer; margin-bottom:6px; font-family:inherit;}
+  .side.win{background:var(--green); color:#06281A; border-color:var(--green);}
+  .side.lose{opacity:.5;}
+  .side.tbd{font-style:italic; color:var(--dim); background:var(--panel); border-style:dashed; cursor:default;}
+  .champ{margin-top:16px; border:2px solid var(--gold); border-radius:14px; padding:16px; text-align:center; background:linear-gradient(160deg,#2A1F06,#11271B);}
+  .champ .t{color:var(--gold); font-size:11px; font-weight:800; letter-spacing:.2em;}
+  .champ .who{font-size:24px; font-weight:800; margin-top:4px;}
+  .ovr-round{margin-bottom:16px;}
+  .ovr-head{display:flex; justify-content:space-between; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px;}
+  .ovr-head .lab{color:var(--gold);} .ovr-head .ct{color:var(--dim);} .ovr-head .ct.ok{color:var(--green);}
+  .mini{display:flex; align-items:center; gap:6px; font-size:12px; background:var(--panel); border:1px solid var(--line); border-radius:7px; padding:5px 8px; margin-bottom:5px;}
+  .mini.has{border-color:rgba(52,199,120,.4);}
+  .mini .mno{width:26px; text-align:center; font-weight:700; color:var(--dim);}
+  .mini .tm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 5px; border-radius:4px;}
+  .mini .tm.w{background:rgba(52,199,120,.18); color:var(--green); font-weight:800;}
+  .mini .tm.l{color:var(--dim);}
+  .mini .v{color:var(--dim);}
+  .bar{position:fixed; bottom:0; left:0; right:0; background:rgba(8,23,17,.95); border-top:1px solid var(--line); backdrop-filter:blur(6px); padding:12px 16px;}
+  .bar-in{max-width:760px; margin:0 auto; display:flex; align-items:center; gap:12px;}
+  .bar .msg{flex:1; font-size:12px; color:var(--dim);}
+  .btn{padding:11px 18px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--dim); font-size:13px; font-weight:800; cursor:pointer; font-family:inherit;}
+  .btn.ready{background:var(--green); color:#06281A; border-color:var(--green);}
+  .btn.gold{background:var(--gold); color:#11271B; border-color:var(--gold);}
+  .btn.wide{width:100%; margin-top:14px;}
+  .codebox{margin-top:10px; padding:12px; background:var(--panel); border:1px solid var(--gold); border-radius:9px; font-family:monospace; font-size:12px; word-break:break-all; color:var(--gold);}
+  .fcard{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; cursor:pointer; color:var(--chalk); font-family:inherit;}
+  .fcard .avatar{width:40px; height:40px; border-radius:50%; background:var(--panel2); border:1px solid var(--gold); display:flex; align-items:center; justify-content:center; font-size:20px;}
+  .fcard .nm{font-weight:800; font-size:14px;}
+  .fcard .det{font-size:11px; color:var(--dim);}
+  .fcard .go{margin-left:auto; font-size:11px; font-weight:800; color:var(--gold);}
+  .back{background:none; border:none; color:var(--gold); font-weight:800; font-size:13px; cursor:pointer; margin-bottom:12px; font-family:inherit;}
+  .warn{color:var(--red); font-size:12px; font-weight:700; margin-top:8px;}
+  .ok-msg{color:var(--green); font-size:12px; font-weight:700; margin-top:8px;}
+  .empty{background:var(--panel); border:1px dashed var(--line); border-radius:10px; padding:22px; text-align:center; font-size:13px; color:var(--dim);}
+  @media (max-width:480px){ .mgrid{grid-template-columns:1fr;} h1{font-size:22px;} }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">USA · CANADA · MEXICO</div>
+  <h1>World Cup 2026 Predictor</h1>
+  <div class="sub">48 teams · 12 groups · pick your path to the final in New Jersey</div>
+  <div class="tabs">
+    <button class="tab on" id="tab-mine" onclick="setTab('mine')">My bracket</button>
+    <button class="tab" id="tab-share" onclick="setTab('share')">Share &amp; compare</button>
+  </div>
+</header>
+<main id="main"></main>
+<div class="bar" id="bar"></div>
+
+<script>
+"use strict";
+// ============ DATA ============
+const GROUPS = {
+  A:["Mexico","South Africa","South Korea","Czechia"],
+  B:["Canada","Bosnia & Herzegovina","Qatar","Switzerland"],
+  C:["Brazil","Morocco","Haiti","Scotland"],
+  D:["United States","Paraguay","Australia","Türkiye"],
+  E:["Germany","Curaçao","Ivory Coast","Ecuador"],
+  F:["Netherlands","Japan","Sweden","Tunisia"],
+  G:["Belgium","Egypt","Iran","New Zealand"],
+  H:["Spain","Cape Verde","Saudi Arabia","Uruguay"],
+  I:["France","Senegal","Iraq","Norway"],
+  J:["Argentina","Algeria","Austria","Jordan"],
+  K:["Portugal","DR Congo","Uzbekistan","Colombia"],
+  L:["England","Croatia","Ghana","Panama"],
+};
+const LETTERS = Object.keys(GROUPS);
+const FLAGS = {
+  Mexico:"🇲🇽","South Africa":"🇿🇦","South Korea":"🇰🇷",Czechia:"🇨🇿",
+  Canada:"🇨🇦","Bosnia & Herzegovina":"🇧🇦",Qatar:"🇶🇦",Switzerland:"🇨🇭",
+  Brazil:"🇧🇷",Morocco:"🇲🇦",Haiti:"🇭🇹",Scotland:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+  "United States":"🇺🇸",Paraguay:"🇵🇾",Australia:"🇦🇺","Türkiye":"🇹🇷",
+  Germany:"🇩🇪","Curaçao":"🇨🇼","Ivory Coast":"🇨🇮",Ecuador:"🇪🇨",
+  Netherlands:"🇳🇱",Japan:"🇯🇵",Sweden:"🇸🇪",Tunisia:"🇹🇳",
+  Belgium:"🇧🇪",Egypt:"🇪🇬",Iran:"🇮🇷","New Zealand":"🇳🇿",
+  Spain:"🇪🇸","Cape Verde":"🇨🇻","Saudi Arabia":"🇸🇦",Uruguay:"🇺🇾",
+  France:"🇫🇷",Senegal:"🇸🇳",Iraq:"🇮🇶",Norway:"🇳🇴",
+  Argentina:"🇦🇷",Algeria:"🇩🇿",Austria:"🇦🇹",Jordan:"🇯🇴",
+  Portugal:"🇵🇹","DR Congo":"🇨🇩",Uzbekistan:"🇺🇿",Colombia:"🇨🇴",
+  England:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",Croatia:"🇭🇷",Ghana:"🇬🇭",Panama:"🇵🇦",
+};
+const R32 = [
+  {id:73,home:["R","A"],away:["R","B"]},{id:74,home:["W","E"],away:["T",0]},
+  {id:75,home:["W","F"],away:["R","C"]},{id:76,home:["W","C"],away:["R","F"]},
+  {id:77,home:["W","I"],away:["T",1]},{id:78,home:["R","E"],away:["R","I"]},
+  {id:79,home:["W","A"],away:["T",2]},{id:80,home:["W","L"],away:["T",3]},
+  {id:81,home:["W","D"],away:["T",4]},{id:82,home:["W","G"],away:["T",5]},
+  {id:83,home:["R","K"],away:["R","L"]},{id:84,home:["W","H"],away:["R","J"]},
+  {id:85,home:["W","B"],away:["T",6]},{id:86,home:["W","J"],away:["R","H"]},
+  {id:87,home:["W","K"],away:["T",7]},{id:88,home:["R","D"],away:["R","G"]},
+];
+const THIRD_SLOTS = [["A","B","C","D","F"],["C","D","F","G","H"],["C","E","F","H","I"],["E","H","I","J","K"],["B","E","F","I","J"],["A","E","H","I","J"],["E","F","G","I","J"],["D","E","I","J","L"]];
+const LATER = [
+  {id:89,feeds:[74,77]},{id:90,feeds:[73,75]},{id:91,feeds:[76,78]},{id:92,feeds:[79,80]},
+  {id:93,feeds:[83,84]},{id:94,feeds:[81,82]},{id:95,feeds:[86,88]},{id:96,feeds:[85,87]},
+  {id:97,feeds:[89,90]},{id:98,feeds:[93,94]},{id:99,feeds:[91,92]},{id:100,feeds:[95,96]},
+  {id:101,feeds:[97,98]},{id:102,feeds:[99,100]},{id:104,feeds:[101,102]},
+];
+const ALL_MATCH_IDS = R32.map(m=>m.id).concat(LATER.map(m=>m.id));
+const ROUNDS = [
+  {key:"r32",label:"Round of 32",ids:R32.map(m=>m.id)},
+  {key:"r16",label:"Round of 16",ids:[89,90,91,92,93,94,95,96]},
+  {key:"qf",label:"Quarter-finals",ids:[97,98,99,100]},
+  {key:"sf",label:"Semi-finals",ids:[101,102]},
+  {key:"final",label:"Final",ids:[104]},
+];
+
+function assignThirds(sel){
+  const slots = THIRD_SLOTS.map((a,i)=>({i,opts:a.filter(g=>sel.includes(g))})).sort((a,b)=>a.opts.length-b.opts.length);
+  const res = new Array(8).fill(null), used = new Set();
+  function go(k){
+    if(k===slots.length) return true;
+    for(const g of slots[k].opts){
+      if(!used.has(g)){ used.add(g); res[slots[k].i]=g;
+        if(go(k+1)) return true;
+        used.delete(g); res[slots[k].i]=null; }
+    }
+    return false;
+  }
+  return go(0)?res:null;
+}
+
+// ============ STATE ============
+const state = {
+  tab:"mine", step:"groups", round:"r32", name:"",
+  groups:{}, thirds:[], picks:{}, friends:[], viewing:null,
+  shareCode:"", importMsg:null,
+};
+
+function groupsDone(){ return LETTERS.every(g=>{const r=state.groups[g]||{}; return r.first&&r.second&&r.third;}); }
+function thirdsDone(){ return state.thirds.length===8; }
+
+function computeParticipants(groups,thirds,picks){
+  const p={};
+  const ok = LETTERS.every(g=>{const r=groups[g]||{}; return r.first&&r.second&&r.third;});
+  const assign = thirds.length===8?assignThirds(thirds):null;
+  if(!ok||!assign) return p;
+  const res = (s)=> s[0]==="W"?groups[s[1]].first : s[0]==="R"?groups[s[1]].second : groups[assign[s[1]]].third;
+  for(const m of R32) p[m.id]=[res(m.home),res(m.away)];
+  for(const m of LATER) p[m.id]=[picks[m.feeds[0]]||null,picks[m.feeds[1]]||null];
+  return p;
+}
+
+function validatePicks(groups,thirds,picks){
+  const out={};
+  const parts = computeParticipants(groups,thirds,out); // R32 only valid so far
+  const full = computeParticipants(groups,thirds,picks);
+  if(!Object.keys(full).length) return out;
+  for(const m of R32) if(full[m.id].includes(picks[m.id])) out[m.id]=picks[m.id];
+  for(const m of LATER){
+    const ps=[out[m.feeds[0]]||null,out[m.feeds[1]]||null];
+    if(picks[m.id]&&ps.includes(picks[m.id])) out[m.id]=picks[m.id];
+  }
+  return out;
+}
+
+// ============ SHARE CODES ============
+function encodeCode(){
+  let g="";
+  for(const L of LETTERS){
+    const r=state.groups[L]||{};
+    for(const slot of ["first","second","third"]) g += r[slot]?String(GROUPS[L].indexOf(r[slot])):"9";
+  }
+  let mask=0; LETTERS.forEach((L,i)=>{ if(state.thirds.includes(L)) mask|=(1<<i); });
+  const t = mask.toString(16).padStart(3,"0");
+  const parts = computeParticipants(state.groups,state.thirds,state.picks);
+  let k="";
+  for(const id of ALL_MATCH_IDS){
+    const w=state.picks[id], pr=parts[id]||[null,null];
+    k += !w ? "-" : w===pr[0] ? "H" : w===pr[1] ? "A" : "-";
+  }
+  const nm = state.name.trim().replace(/\|/g," ");
+  return "WC26|"+nm+"|"+g+"|"+t+"|"+k;
+}
+
+function decodeCode(code){
+  const bits = code.trim().split("|");
+  if(bits.length!==5 || bits[0]!=="WC26") return null;
+  const [,nm,g,t,k]=bits;
+  if(g.length!==36 || k.length!==ALL_MATCH_IDS.length) return null;
+  const groups={};
+  LETTERS.forEach((L,i)=>{
+    const [a,b,c]=[g[i*3],g[i*3+1],g[i*3+2]].map(x=>x==="9"?null:GROUPS[L][+x]);
+    groups[L]={first:a,second:b,third:c};
+  });
+  const mask=parseInt(t,16); if(isNaN(mask)) return null;
+  const thirds=LETTERS.filter((L,i)=>mask&(1<<i));
+  const picks={};
+  const partial={};
+  const assign = thirds.length===8?assignThirds(thirds):null;
+  if(assign){
+    const res=(s)=> s[0]==="W"?groups[s[1]].first : s[0]==="R"?groups[s[1]].second : groups[assign[s[1]]].third;
+    for(const m of R32){
+      const pr=[res(m.home),res(m.away)];
+      const c=k[ALL_MATCH_IDS.indexOf(m.id)];
+      if(c==="H") picks[m.id]=pr[0]; else if(c==="A") picks[m.id]=pr[1];
+    }
+    for(const m of LATER){
+      const pr=[picks[m.feeds[0]]||null,picks[m.feeds[1]]||null];
+      const c=k[ALL_MATCH_IDS.indexOf(m.id)];
+      if(c==="H"&&pr[0]) picks[m.id]=pr[0]; else if(c==="A"&&pr[1]) picks[m.id]=pr[1];
+    }
+  }
+  return {name:nm||"Unnamed",groups,thirds,picks,champion:picks[104]||null};
+}
+
+// ============ ACTIONS ============
+function setTab(t){ state.tab=t; state.viewing=null; document.getElementById("tab-mine").classList.toggle("on",t==="mine"); document.getElementById("tab-share").classList.toggle("on",t==="share"); render(); }
+function setStep(s){ state.step=s; render(); }
+function setRound(r){ state.round=r; render(); }
+function setName(v){ state.name=v; state.shareCode=""; renderBar(); }
+function tapTeam(g,team){
+  const cur={...(state.groups[g]||{})};
+  const slot=["first","second","third"].find(s=>cur[s]===team);
+  if(slot){ cur[slot]=undefined; }
+  else{ const e=["first","second","third"].find(s=>!cur[s]); if(!e) return; cur[e]=team; }
+  state.groups={...state.groups,[g]:cur};
+  state.picks=validatePicks(state.groups,state.thirds,state.picks);
+  state.shareCode=""; render();
+}
+function tapThird(g){
+  const on=state.thirds.includes(g);
+  if(!on&&state.thirds.length>=8) return;
+  state.thirds=on?state.thirds.filter(x=>x!==g):[...state.thirds,g];
+  state.picks=validatePicks(state.groups,state.thirds,state.picks);
+  state.shareCode=""; render();
+}
+function tapWinner(id,team){
+  if(!team) return;
+  const next={...state.picks,[id]:state.picks[id]===team?undefined:team};
+  state.picks=validatePicks(state.groups,state.thirds,next);
+  state.shareCode=""; render();
+}
+function makeCode(){
+  if(!state.name.trim()||!state.picks[104]) return;
+  state.shareCode=encodeCode();
+  render();
+  navigator.clipboard&&navigator.clipboard.writeText(state.shareCode).catch(()=>{});
+}
+function importCode(){
+  const ta=document.getElementById("imp");
+  const dec=decodeCode(ta.value||"");
+  if(!dec){ state.importMsg={ok:false,text:"That code doesn't look right — make sure the whole WC26|… line was pasted."}; }
+  else{
+    state.friends=state.friends.filter(f=>f.name!==dec.name).concat([dec]);
+    state.importMsg={ok:true,text:dec.name+"'s bracket added below."};
+  }
+  render();
+  if(dec) document.getElementById("imp").value="";
+}
+
+// ============ RENDER ============
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const flag=(t)=>FLAGS[t]||"⚽";
+
+function htmlGroups(){
+  let h='<div class="ggrid">';
+  for(const g of LETTERS){
+    const r=state.groups[g]||{};
+    const done=r.first&&r.second&&r.third;
+    h+=`<div class="gcard${done?" done":""}"><div class="ghead"><b>Group ${g}</b><span>${done?"Done ✓":"Tap: 1st, 2nd, 3rd"}</span></div>`;
+    for(const t of GROUPS[g]){
+      const rk=r.first===t?1:r.second===t?2:r.third===t?3:0;
+      h+=`<button class="trow${rk?" r"+rk:""}" onclick="tapTeam('${g}',${JSON.stringify(t).replace(/"/g,"&quot;")})">${flag(t)} ${esc(t)}${rk?`<span class="badge b${rk}">${rk}</span>`:""}</button>`;
+    }
+    h+="</div>";
+  }
+  h+="</div>";
+  if(groupsDone()) h+=`<button class="btn gold wide" onclick="setStep('thirds')">Continue to best third-placed teams →</button>`;
+  return h;
+}
+
+function htmlThirds(){
+  let h='<div class="tgrid">';
+  for(const g of LETTERS){
+    const team=(state.groups[g]||{}).third;
+    const on=state.thirds.includes(g);
+    h+=`<button class="tchip${on?" on":""}" ${team?"":"disabled style='opacity:.4'"} onclick="tapThird('${g}')"><span class="gl">${g}</span>${team?flag(team)+" "+esc(team):"<i>Pick 3rd place first</i>"}${on?" ✓":""}</button>`;
+  }
+  h+=`</div><div class="count${state.thirds.length===8?" ok":""}">${state.thirds.length}/8 selected</div>`;
+  if(thirdsDone()) h+=`<button class="btn gold wide" onclick="setStep('bracket');setRound('r32')">Build the knockout bracket →</button>`;
+  return h;
+}
+
+function htmlMatch(id,parts,picks,readOnly){
+  const [hT,aT]=parts[id]||[null,null];
+  const w=picks[id];
+  const side=(t)=>{
+    if(!t) return `<div class="side tbd">Awaiting pick</div>`;
+    const cls=w?(t===w?" win":" lose"):"";
+    const click=readOnly?"":` onclick="tapWinner(${id},${JSON.stringify(t).replace(/"/g,"&quot;")})"`;
+    return `<button class="side${cls}"${click}>${flag(t)} ${esc(t)}${t===w?" ✓":""}</button>`;
+  };
+  return `<div class="match${w?" picked":""}"><div class="mid">MATCH ${id}</div>${side(hT)}${side(aT)}</div>`;
+}
+
+function htmlOverview(parts,picks){
+  let h="";
+  for(const r of ROUNDS){
+    const n=r.ids.filter(id=>picks[id]).length;
+    h+=`<div class="ovr-round"><div class="ovr-head"><span class="lab">${r.label}</span><span class="ct${n===r.ids.length?" ok":""}">${n}/${r.ids.length} picked</span></div>`;
+    for(const id of r.ids){
+      const [a,b]=parts[id]||[null,null]; const w=picks[id];
+      const tm=(t)=>`<span class="tm ${!t?"":w?(t===w?"w":"l"):""}">${t?flag(t)+" "+esc(t)+(t===w?" ✓":""):"<i>TBD</i>"}</span>`;
+      h+=`<div class="mini${w?" has":""}"><span class="mno">${id}</span>${tm(a)}<span class="v">v</span>${tm(b)}</div>`;
+    }
+    h+="</div>";
+  }
+  const c=picks[104];
+  if(c) h+=`<div class="champ"><div class="t">🏆 WORLD CHAMPION 🏆</div><div class="who">${flag(c)} ${esc(c)}</div></div>`;
+  return h;
+}
+
+function htmlKnockout(parts,picks,readOnly){
+  let h='<div class="rtabs">';
+  for(const r of ROUNDS){
+    const done=r.ids.every(id=>picks[id]);
+    h+=`<button class="rtab${state.round===r.key?" on":""}${done&&state.round!==r.key?" full":""}" onclick="setRound('${r.key}')">${r.label}${done?" ✓":""}</button>`;
+  }
+  h+=`<button class="rtab${state.round==="overview"?" on":""}" onclick="setRound('overview')">☰ Overview</button></div>`;
+  if(state.round==="overview"){ h+=htmlOverview(parts,picks); }
+  else{
+    h+='<div class="mgrid">';
+    for(const id of ROUNDS.find(r=>r.key===state.round).ids) h+=htmlMatch(id,parts,picks,readOnly);
+    h+="</div>";
+    const c=picks[104];
+    if(c) h+=`<div class="champ"><div class="t">🏆 WORLD CHAMPION 🏆</div><div class="who">${flag(c)} ${esc(c)}</div></div>`;
+  }
+  return h;
+}
+
+function htmlMine(){
+  const steps=[
+    {k:"groups",n:1,l:"Groups",d:groupsDone(),lock:false},
+    {k:"thirds",n:2,l:"Best 3rds",d:thirdsDone(),lock:!groupsDone()},
+    {k:"bracket",n:3,l:"Knockouts",d:!!state.picks[104],lock:!groupsDone()||!thirdsDone()},
+  ];
+  let h=`<label class="lbl">Your name (goes in your share code)</label>
+    <input type="text" id="nm" value="${esc(state.name)}" placeholder="e.g. Alex" oninput="setName(this.value)">
+    <div class="stepper">`;
+  for(const s of steps)
+    h+=`<div class="step${state.step===s.k?" cur":""}${s.d?" done":""}${s.lock?" lock":""}" onclick="setStep('${s.k}')"><div class="n">${s.d?"✓":s.n}</div>${s.l}</div>`;
+  h+="</div>";
+  if(state.step==="groups"){
+    h+=`<div class="sec-kicker">Step 1</div><h2>Predict the group stage</h2><div class="note">Tap teams in finishing order — gold 1st, silver 2nd, bronze 3rd. Tap again to undo.</div>`+htmlGroups();
+  } else if(state.step==="thirds"){
+    h+=`<div class="sec-kicker">Step 2</div><h2>Pick the 8 best third-placed teams</h2><div class="note">Only 8 of the 12 third-placed teams reach the Round of 32.</div>`+htmlThirds();
+  } else {
+    const parts=computeParticipants(state.groups,state.thirds,state.picks);
+    h+=`<div class="sec-kicker">Step 3</div><h2>Pick every knockout winner</h2><div class="note">Winners flow into the next round automatically, following the official FIFA bracket.</div>`+htmlKnockout(parts,state.picks,false);
+  }
+  return h;
+}
+
+function htmlShare(){
+  if(state.viewing){
+    const f=state.viewing;
+    const parts=computeParticipants(f.groups,f.thirds,f.picks);
+    return `<button class="back" onclick="state.viewing=null;render()">← Back to comparison</button>
+      <div class="sec-kicker">Friend's bracket</div><h2>${esc(f.name)}'s picks</h2><div style="height:10px"></div>`
+      +htmlOverview(parts,f.picks);
+  }
+  let h=`<div class="sec-kicker">Share</div><h2>Your share code</h2>
+    <div class="note">Finish your bracket, then copy this code into your group chat. Friends paste it below to see your picks.</div>`;
+  if(state.shareCode){
+    h+=`<div class="codebox">${esc(state.shareCode)}</div><div class="ok-msg">Copied to clipboard (if your browser allows) — paste it to your friends!</div>`;
+  } else {
+    h+=`<button class="btn ${state.name.trim()&&state.picks[104]?"gold":""}" onclick="makeCode()">Generate my share code</button>`;
+    if(!state.name.trim()||!state.picks[104]) h+=`<div class="warn">Add your name and pick a champion on the My bracket tab first.</div>`;
+  }
+  h+=`<div style="height:26px"></div><div class="sec-kicker">Compare</div><h2>Add a friend's code</h2>
+    <div class="note">Paste a WC26|… code from a friend to add their bracket.</div>
+    <textarea id="imp" rows="3" placeholder="WC26|Alex|012…"></textarea>
+    <button class="btn gold" style="margin-top:8px" onclick="importCode()">Add bracket</button>`;
+  if(state.importMsg) h+=`<div class="${state.importMsg.ok?"ok-msg":"warn"}">${esc(state.importMsg.text)}</div>`;
+  h+=`<div style="height:18px"></div>`;
+  const mine = state.picks[104]&&state.name.trim()? [{name:state.name.trim()+" (you)",groups:state.groups,thirds:state.thirds,picks:state.picks,champion:state.picks[104]}]:[];
+  const all=mine.concat(state.friends);
+  if(!all.length){ h+=`<div class="empty"><b>No brackets yet</b><br>Generate your code and collect your friends' codes to compare champions here.</div>`; }
+  else{
+    for(let i=0;i<all.length;i++){
+      const f=all[i];
+      const parts=computeParticipants(f.groups,f.thirds,f.picks);
+      const [a,b]=parts[104]||[null,null];
+      h+=`<button class="fcard" onclick='state.viewing=${i<mine.length?"({name:state.name.trim()+\" (you)\",groups:state.groups,thirds:state.thirds,picks:state.picks})":"state.friends["+(i-mine.length)+"]"};render()'>
+        <span class="avatar">${f.champion?flag(f.champion):"⚽"}</span>
+        <span><span class="nm">${esc(f.name)}</span><br><span class="det">🏆 ${esc(f.champion||"—")}${a&&b?" · Final: "+esc(a)+" v "+esc(b):""}</span></span>
+        <span class="go">View →</span></button>`;
+    }
+  }
+  return h;
+}
+
+function renderBar(){
+  const bar=document.getElementById("bar");
+  if(state.tab!=="mine"){ bar.style.display="none"; return; }
+  bar.style.display="block";
+  const ready=state.name.trim()&&state.picks[104];
+  const msg = state.shareCode?'<b style="color:var(--green)">Code generated — find it on the Share &amp; compare tab.</b>'
+    : !state.name.trim()?"Enter your name to share"
+    : !state.picks[104]?"Pick a champion to generate your share code"
+    : "Ready — generate a code to share with friends";
+  bar.innerHTML=`<div class="bar-in"><div class="msg">${msg}</div>
+    <button class="btn${ready?" ready":""}" onclick="makeCode();setTab('share')">Get share code</button></div>`;
+}
+
+function render(){
+  document.getElementById("main").innerHTML = state.tab==="mine"?htmlMine():htmlShare();
+  renderBar();
+  const nm=document.getElementById("nm");
+  if(nm){ const v=nm.value; nm.focus&&null; } // keep simple; avoid focus stealing
+}
+render();
+</script>
+</body>
+</html>
